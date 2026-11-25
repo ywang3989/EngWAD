@@ -123,3 +123,7 @@ On an NVIDIA GeForce RTX 3060 Laptop GPU:
 If you use this code, please cite:
 
 Y. Wang, X. Liu, Z. Liu, J. Shi, and C. Zhang, "Engineering-Informed Wasserstein-Augmented Anomaly Detection (EngWAD) for Non-Destructive Inspection," *IISE Transactions*.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The data are not covered by this license and are not distributed (see [Data availability](#data-availability)).
