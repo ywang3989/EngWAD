@@ -1,0 +1,9 @@
+# Confidential data and generated files (not distributed)
+data/
+model_para/
+results/
+
+# Python and editor files
+__pycache__/
+*.pyc
+.vscode/
