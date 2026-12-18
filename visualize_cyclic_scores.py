@@ -7,7 +7,11 @@ Loops over all 30 folds (3 rounds × 10 folds) and saves one PNG per fold:
 Grid layout per figure (8 rows × 25 cols):
   Rows  : EngWAD | WAD | EngAD | AD | DeepSVDD | MemAE | PINN | FFT
   Cols  : 2 PB-calib | 2 KB-OOD | 1 PB-test | 8 KB-0710 | 12 KB-0302
+
+Command-line options (all optional): --mode selected|all, --folds R:F [R:F ...],
+--models, --dpi and --title-prefix.
 """
+import argparse
 import json
 import os
 import math as _math
@@ -35,6 +39,17 @@ vis_mode = 'selected'   # 'all': 25-col full grid  |  'selected': 7-col focused 
 sel_0710_ks = [5, 0]   # col 3 (KB-OOD), col 5 (KB-0710)
 sel_0302_ks = [1, 11]  # col 6, col 7
 
+parser = argparse.ArgumentParser(description='Draw pixel-level anomaly-score maps for cyclic folds.')
+parser.add_argument('--mode', choices=['selected', 'all'], default=vis_mode)
+parser.add_argument('--folds', nargs='+', default=None, metavar='R:F',
+                    help="folds as round:fold, e.g. 1:1 (default: 3:2 in 'selected' mode, all 30 in 'all')")
+parser.add_argument('--models', nargs='+', default=model_list)
+parser.add_argument('--dpi', type=int, default=600)
+parser.add_argument('--title-prefix', default='', help='text placed before the figure title')
+args = parser.parse_args()
+vis_mode   = args.mode
+model_list = args.models
+
 r     = 4;  h_dim = 128;  p_dim = 128;  depth = 274
 keep_ratio = 0.999;  batch_size = 512;  quantile = 95
 
@@ -58,7 +73,11 @@ nscan_L_0710 = [46,41,29,36,41,35,46,36,46,41,64,45,50,41,40,41,41,45,43,36]
 widths_0710  = [23,21,31,26,29,23,26,27,29,25,29,31,27,21,28,22,27,27,27,29]
 nscan_U_0710 = [nscan_L_0710[i]+widths_0710[i]+1 for i in range(20)]
 
+_aug_dims = {}   # k -> (nbeam, nscan) from fold_meta['augment_dims'], when the fold has it
+
 def ood_dims(k):
+    if k in _aug_dims:
+        return _aug_dims[k]
     return nbeam_U_0710[k]-nbeam_L_0710[k], nscan_U_0710[k]-nscan_L_0710[k]
 
 # ── Normalize helpers ─────────────────────────────────────────────────────────
@@ -200,8 +219,11 @@ def score_model(model_name, round_idx, fold_idx,
 
 
 # ── Batch loop ────────────────────────────────────────────────────────────────
-_folds = [(3, 2)] if vis_mode == 'selected' else \
-         [(r, f) for r in range(1, 4) for f in range(1, 11)]
+if args.folds:
+    _folds = [tuple(int(x) for x in s.split(':')) for s in args.folds]
+else:
+    _folds = [(3, 2)] if vis_mode == 'selected' else \
+             [(r, f) for r in range(1, 4) for f in range(1, 11)]
 for round_idx, fold_idx in _folds:
         out_path = os.path.join(out_dir, f'scores_R{round_idx}F{fold_idx}.png')
         print(f'\n=== R{round_idx}F{fold_idx} ===')
@@ -210,6 +232,10 @@ for round_idx, fold_idx in _folds:
                                  f'round_{round_idx}', f'fold_{fold_idx}')
         with open(os.path.join(fold_dir, 'fold_meta.json')) as fj:
             meta = json.load(fj)
+        _aug_dims.clear()
+        if 'augment_dims' in meta:
+            _aug_dims.update({k: (d['nbeam'], d['nscan'])
+                              for k, d in zip(meta['OOD_KB_k'], meta['augment_dims'])})
 
         test_raw  = np.genfromtxt(os.path.join(fold_dir, 'test.csv'),
                                    delimiter=',').astype('f4')
@@ -365,11 +391,11 @@ for round_idx, fold_idx in _folds:
         sm_cb.set_array([])
         fig.colorbar(sm_cb, cax=cbar_ax)
         cbar_ax.tick_params(labelsize=7)
-        fig.suptitle(f'Pixel-level anomaly scores — Round {round_idx}, Fold {fold_idx}',
+        fig.suptitle(f'{args.title_prefix}Pixel-level anomaly scores — Round {round_idx}, Fold {fold_idx}',
                      fontsize=10, y=0.995)
         fig.subplots_adjust(left=0.07, right=0.91, top=0.96, bottom=0.02)
 
-        fig.savefig(out_path, dpi=600, bbox_inches='tight')
+        fig.savefig(out_path, dpi=args.dpi, bbox_inches='tight')
         plt.close(fig)
         print(f'  Saved → {out_path}')
 

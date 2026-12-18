@@ -1,0 +1,845 @@
+{
+  "description": "SYNTHETIC ultrasonic A-scans for the EngWAD example. Simulated from the parameters below; contains no measured data.",
+  "generator": "examples/synthetic/generate_synthetic_data.py",
+  "parameters": {
+    "seed": 20261210,
+    "n_samples": 274,
+    "sampling_rate_MHz": 100.0,
+    "centre_frequency_MHz": 7.5,
+    "pulse_envelope_sd_samples": 5.0,
+    "baseline_counts": 127.0,
+    "echo_time_samples": {
+      "front_wall": 40.0,
+      "bondline": 175.0,
+      "back_wall": 250.0
+    },
+    "front_wall_amplitude_counts": 95.0,
+    "attenuation_per_sample": 0.0045,
+    "ply_count": 9,
+    "ply_interface_reflection": 0.08,
+    "bondline_reflection": {
+      "bonded_mean": 0.22,
+      "bonded_specimen_sd": 0.02,
+      "bonded_pixel_sd": 0.015,
+      "fully_weak": 0.6
+    },
+    "bondline_phase_shift_rad": 0.8,
+    "back_wall_reflection": 0.65,
+    "gain_sd": {
+      "specimen": 0.05,
+      "pixel": 0.03
+    },
+    "arrival_jitter_sd_samples": {
+      "front_wall": 0.6,
+      "bondline": 0.4
+    },
+    "spatial_correlation_px": 2.0,
+    "clutter_sd_counts": 2.5,
+    "noise_sd_counts": 1.5,
+    "grid_size_px": [
+      13,
+      17
+    ],
+    "defect_edge_width": 0.3,
+    "groups": {
+      "campaign_a": [
+        {
+          "k": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "group": "defect_high",
+          "severity": 1.0,
+          "area_fraction": [
+            0.25,
+            0.45
+          ]
+        },
+        {
+          "k": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "group": "pristine",
+          "severity": 0.0,
+          "area_fraction": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "campaign_b": [
+        {
+          "k": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "group": "defect_low",
+          "severity": 0.55,
+          "area_fraction": [
+            0.15,
+            0.3
+          ]
+        },
+        {
+          "k": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "group": "defect_medium",
+          "severity": 0.75,
+          "area_fraction": [
+            0.2,
+            0.4
+          ]
+        }
+      ]
+    }
+  },
+  "campaign_a": {
+    "file": "synthetic_campaign_A.csv",
+    "truth_file": "synthetic_campaign_A_truth.csv",
+    "nbeam": [
+      15,
+      17,
+      13,
+      14,
+      15,
+      14,
+      16,
+      17,
+      13,
+      16,
+      13,
+      14,
+      16,
+      16,
+      14,
+      17,
+      15,
+      15,
+      17,
+      14
+    ],
+    "nscan": [
+      13,
+      17,
+      14,
+      15,
+      14,
+      17,
+      15,
+      13,
+      17,
+      16,
+      13,
+      16,
+      17,
+      17,
+      14,
+      14,
+      15,
+      14,
+      17,
+      14
+    ],
+    "specimens": [
+      {
+        "k": 0,
+        "id": "SYN-A-00",
+        "group": "defect_high",
+        "nbeam": 15,
+        "nscan": 13,
+        "rows": [
+          0,
+          195
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            8.807,
+            6.727
+          ],
+          "semi_axes_px": [
+            5.379,
+            5.031
+          ],
+          "angle_deg": 11.33,
+          "weak_area_fraction": 0.3077
+        }
+      },
+      {
+        "k": 1,
+        "id": "SYN-A-01",
+        "group": "defect_high",
+        "nbeam": 17,
+        "nscan": 17,
+        "rows": [
+          195,
+          484
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            5.273,
+            9.835
+          ],
+          "semi_axes_px": [
+            6.145,
+            4.775
+          ],
+          "angle_deg": 43.69,
+          "weak_area_fraction": 0.2318
+        }
+      },
+      {
+        "k": 2,
+        "id": "SYN-A-02",
+        "group": "defect_high",
+        "nbeam": 13,
+        "nscan": 14,
+        "rows": [
+          484,
+          666
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            3.931,
+            7.32
+          ],
+          "semi_axes_px": [
+            5.479,
+            4.607
+          ],
+          "angle_deg": 140.46,
+          "weak_area_fraction": 0.3132
+        }
+      },
+      {
+        "k": 3,
+        "id": "SYN-A-03",
+        "group": "defect_high",
+        "nbeam": 14,
+        "nscan": 15,
+        "rows": [
+          666,
+          876
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            5.566,
+            9.346
+          ],
+          "semi_axes_px": [
+            5.003,
+            4.798
+          ],
+          "angle_deg": 167.15,
+          "weak_area_fraction": 0.2571
+        }
+      },
+      {
+        "k": 4,
+        "id": "SYN-A-04",
+        "group": "defect_high",
+        "nbeam": 15,
+        "nscan": 14,
+        "rows": [
+          876,
+          1086
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            9.529,
+            6.915
+          ],
+          "semi_axes_px": [
+            4.405,
+            4.148
+          ],
+          "angle_deg": 16.76,
+          "weak_area_fraction": 0.2048
+        }
+      },
+      {
+        "k": 5,
+        "id": "SYN-A-05",
+        "group": "defect_high",
+        "nbeam": 14,
+        "nscan": 17,
+        "rows": [
+          1086,
+          1324
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            8.916,
+            9.829
+          ],
+          "semi_axes_px": [
+            5.024,
+            5.279
+          ],
+          "angle_deg": 119.97,
+          "weak_area_fraction": 0.2605
+        }
+      },
+      {
+        "k": 6,
+        "id": "SYN-A-06",
+        "group": "defect_high",
+        "nbeam": 16,
+        "nscan": 15,
+        "rows": [
+          1324,
+          1564
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            8.695,
+            9.04
+          ],
+          "semi_axes_px": [
+            4.25,
+            5.277
+          ],
+          "angle_deg": 150.82,
+          "weak_area_fraction": 0.2167
+        }
+      },
+      {
+        "k": 7,
+        "id": "SYN-A-07",
+        "group": "defect_high",
+        "nbeam": 17,
+        "nscan": 13,
+        "rows": [
+          1564,
+          1785
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            6.54,
+            5.657
+          ],
+          "semi_axes_px": [
+            5.169,
+            6.117
+          ],
+          "angle_deg": 178.76,
+          "weak_area_fraction": 0.3077
+        }
+      },
+      {
+        "k": 8,
+        "id": "SYN-A-08",
+        "group": "defect_high",
+        "nbeam": 13,
+        "nscan": 17,
+        "rows": [
+          1785,
+          2006
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            8.385,
+            10.241
+          ],
+          "semi_axes_px": [
+            5.802,
+            4.895
+          ],
+          "angle_deg": 122.16,
+          "weak_area_fraction": 0.2851
+        }
+      },
+      {
+        "k": 9,
+        "id": "SYN-A-09",
+        "group": "defect_high",
+        "nbeam": 16,
+        "nscan": 16,
+        "rows": [
+          2006,
+          2262
+        ],
+        "defect": {
+          "severity": 1.0,
+          "centre_px": [
+            6.572,
+            6.151
+          ],
+          "semi_axes_px": [
+            6.551,
+            4.72
+          ],
+          "angle_deg": 34.54,
+          "weak_area_fraction": 0.2773
+        }
+      },
+      {
+        "k": 10,
+        "id": "SYN-A-10",
+        "group": "pristine",
+        "nbeam": 13,
+        "nscan": 13,
+        "rows": [
+          2262,
+          2431
+        ]
+      },
+      {
+        "k": 11,
+        "id": "SYN-A-11",
+        "group": "pristine",
+        "nbeam": 14,
+        "nscan": 16,
+        "rows": [
+          2431,
+          2655
+        ]
+      },
+      {
+        "k": 12,
+        "id": "SYN-A-12",
+        "group": "pristine",
+        "nbeam": 16,
+        "nscan": 17,
+        "rows": [
+          2655,
+          2927
+        ]
+      },
+      {
+        "k": 13,
+        "id": "SYN-A-13",
+        "group": "pristine",
+        "nbeam": 16,
+        "nscan": 17,
+        "rows": [
+          2927,
+          3199
+        ]
+      },
+      {
+        "k": 14,
+        "id": "SYN-A-14",
+        "group": "pristine",
+        "nbeam": 14,
+        "nscan": 14,
+        "rows": [
+          3199,
+          3395
+        ]
+      },
+      {
+        "k": 15,
+        "id": "SYN-A-15",
+        "group": "pristine",
+        "nbeam": 17,
+        "nscan": 14,
+        "rows": [
+          3395,
+          3633
+        ]
+      },
+      {
+        "k": 16,
+        "id": "SYN-A-16",
+        "group": "pristine",
+        "nbeam": 15,
+        "nscan": 15,
+        "rows": [
+          3633,
+          3858
+        ]
+      },
+      {
+        "k": 17,
+        "id": "SYN-A-17",
+        "group": "pristine",
+        "nbeam": 15,
+        "nscan": 14,
+        "rows": [
+          3858,
+          4068
+        ]
+      },
+      {
+        "k": 18,
+        "id": "SYN-A-18",
+        "group": "pristine",
+        "nbeam": 17,
+        "nscan": 17,
+        "rows": [
+          4068,
+          4357
+        ]
+      },
+      {
+        "k": 19,
+        "id": "SYN-A-19",
+        "group": "pristine",
+        "nbeam": 14,
+        "nscan": 14,
+        "rows": [
+          4357,
+          4553
+        ]
+      }
+    ]
+  },
+  "campaign_b": {
+    "file": "synthetic_campaign_B.csv",
+    "truth_file": "synthetic_campaign_B_truth.csv",
+    "nbeam": [
+      17,
+      14,
+      16,
+      17,
+      16,
+      13,
+      16,
+      15,
+      17,
+      13,
+      13,
+      13
+    ],
+    "nscan": [
+      16,
+      17,
+      14,
+      17,
+      15,
+      16,
+      15,
+      16,
+      16,
+      14,
+      17,
+      17
+    ],
+    "specimens": [
+      {
+        "k": 0,
+        "id": "SYN-B-00",
+        "group": "defect_low",
+        "nbeam": 17,
+        "nscan": 16,
+        "rows": [
+          0,
+          272
+        ],
+        "defect": {
+          "severity": 0.55,
+          "centre_px": [
+            6.837,
+            8.917
+          ],
+          "semi_axes_px": [
+            4.001,
+            3.735
+          ],
+          "angle_deg": 30.13,
+          "weak_area_fraction": 0.0956
+        }
+      },
+      {
+        "k": 1,
+        "id": "SYN-B-01",
+        "group": "defect_low",
+        "nbeam": 14,
+        "nscan": 17,
+        "rows": [
+          272,
+          510
+        ],
+        "defect": {
+          "severity": 0.55,
+          "centre_px": [
+            9.073,
+            6.15
+          ],
+          "semi_axes_px": [
+            3.642,
+            4.132
+          ],
+          "angle_deg": 146.73,
+          "weak_area_fraction": 0.105
+        }
+      },
+      {
+        "k": 2,
+        "id": "SYN-B-02",
+        "group": "defect_low",
+        "nbeam": 16,
+        "nscan": 14,
+        "rows": [
+          510,
+          734
+        ],
+        "defect": {
+          "severity": 0.55,
+          "centre_px": [
+            10.178,
+            9.024
+          ],
+          "semi_axes_px": [
+            4.73,
+            4.143
+          ],
+          "angle_deg": 179.56,
+          "weak_area_fraction": 0.1562
+        }
+      },
+      {
+        "k": 3,
+        "id": "SYN-B-03",
+        "group": "defect_low",
+        "nbeam": 17,
+        "nscan": 17,
+        "rows": [
+          734,
+          1023
+        ],
+        "defect": {
+          "severity": 0.55,
+          "centre_px": [
+            9.907,
+            8.71
+          ],
+          "semi_axes_px": [
+            4.836,
+            5.668
+          ],
+          "angle_deg": 42.71,
+          "weak_area_fraction": 0.1626
+        }
+      },
+      {
+        "k": 4,
+        "id": "SYN-B-04",
+        "group": "defect_low",
+        "nbeam": 16,
+        "nscan": 15,
+        "rows": [
+          1023,
+          1263
+        ],
+        "defect": {
+          "severity": 0.55,
+          "centre_px": [
+            6.13,
+            6.214
+          ],
+          "semi_axes_px": [
+            4.093,
+            3.379
+          ],
+          "angle_deg": 82.54,
+          "weak_area_fraction": 0.1
+        }
+      },
+      {
+        "k": 5,
+        "id": "SYN-B-05",
+        "group": "defect_low",
+        "nbeam": 13,
+        "nscan": 16,
+        "rows": [
+          1263,
+          1471
+        ],
+        "defect": {
+          "severity": 0.55,
+          "centre_px": [
+            8.18,
+            9.701
+          ],
+          "semi_axes_px": [
+            3.304,
+            4.371
+          ],
+          "angle_deg": 75.64,
+          "weak_area_fraction": 0.1202
+        }
+      },
+      {
+        "k": 6,
+        "id": "SYN-B-06",
+        "group": "defect_medium",
+        "nbeam": 16,
+        "nscan": 15,
+        "rows": [
+          1471,
+          1711
+        ],
+        "defect": {
+          "severity": 0.75,
+          "centre_px": [
+            4.882,
+            5.362
+          ],
+          "semi_axes_px": [
+            4.757,
+            3.422
+          ],
+          "angle_deg": 30.28,
+          "weak_area_fraction": 0.1458
+        }
+      },
+      {
+        "k": 7,
+        "id": "SYN-B-07",
+        "group": "defect_medium",
+        "nbeam": 15,
+        "nscan": 16,
+        "rows": [
+          1711,
+          1951
+        ],
+        "defect": {
+          "severity": 0.75,
+          "centre_px": [
+            7.753,
+            9.5
+          ],
+          "semi_axes_px": [
+            4.409,
+            3.932
+          ],
+          "angle_deg": 166.13,
+          "weak_area_fraction": 0.15
+        }
+      },
+      {
+        "k": 8,
+        "id": "SYN-B-08",
+        "group": "defect_medium",
+        "nbeam": 17,
+        "nscan": 16,
+        "rows": [
+          1951,
+          2223
+        ],
+        "defect": {
+          "severity": 0.75,
+          "centre_px": [
+            9.767,
+            9.502
+          ],
+          "semi_axes_px": [
+            5.513,
+            5.242
+          ],
+          "angle_deg": 124.97,
+          "weak_area_fraction": 0.2169
+        }
+      },
+      {
+        "k": 9,
+        "id": "SYN-B-09",
+        "group": "defect_medium",
+        "nbeam": 13,
+        "nscan": 14,
+        "rows": [
+          2223,
+          2405
+        ],
+        "defect": {
+          "severity": 0.75,
+          "centre_px": [
+            5.949,
+            5.572
+          ],
+          "semi_axes_px": [
+            4.861,
+            4.256
+          ],
+          "angle_deg": 39.51,
+          "weak_area_fraction": 0.2418
+        }
+      },
+      {
+        "k": 10,
+        "id": "SYN-B-10",
+        "group": "defect_medium",
+        "nbeam": 13,
+        "nscan": 17,
+        "rows": [
+          2405,
+          2626
+        ],
+        "defect": {
+          "severity": 0.75,
+          "centre_px": [
+            6.213,
+            7.076
+          ],
+          "semi_axes_px": [
+            4.607,
+            5.863
+          ],
+          "angle_deg": 59.11,
+          "weak_area_fraction": 0.2489
+        }
+      },
+      {
+        "k": 11,
+        "id": "SYN-B-11",
+        "group": "defect_medium",
+        "nbeam": 13,
+        "nscan": 17,
+        "rows": [
+          2626,
+          2847
+        ],
+        "defect": {
+          "severity": 0.75,
+          "centre_px": [
+            5.667,
+            9.521
+          ],
+          "semi_axes_px": [
+            4.117,
+            5.076
+          ],
+          "angle_deg": 59.17,
+          "weak_area_fraction": 0.1946
+        }
+      }
+    ]
+  }
+}

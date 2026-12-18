@@ -1,0 +1,4 @@
+# Keep the synthetic example inputs byte-identical on every platform (no line-ending
+# conversion), so that generate_synthetic_data.py --check can compare them exactly.
+examples/synthetic/data/*.csv  -text
+examples/synthetic/data/*.json -text

@@ -1,7 +1,13 @@
-# Confidential data and generated files (not distributed)
-data/
-model_para/
-results/
+# Confidential data and generated files at the repository root (not distributed)
+/data/
+/model_para/
+/results/
+
+# Synthetic example: generated folds, checkpoints and results. Its inputs in
+# examples/synthetic/data/ and its saved outputs in expected_output/ are tracked.
+examples/synthetic/data/cyclic/
+examples/synthetic/model_para/
+examples/synthetic/results/
 
 # Python and editor files
 __pycache__/

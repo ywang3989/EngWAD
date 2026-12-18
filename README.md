@@ -21,6 +21,14 @@ The ultrasonic scans and lap-shear test records come from physical experiments o
 | `ascan_train_0710_A_4_10_7.csv` | The 7 training pristine specimens of the fixed split used for Figure 7 | Figure 7 |
 | `lap_shear_strength.xlsx` | Nominal lap-shear strength per specimen: sheet `Strength` with columns `Group`, `Nominal Strength (MPa)` and `Used in Paper` | Figure 4, Table 1 |
 
+## Synthetic example
+
+Because the measured data cannot be shared, [`examples/synthetic/`](examples/synthetic/README.md) provides a small **synthetic** dataset, the simulator that generates it, and a script that runs the EngWAD workflow on it end to end with the repository scripts (about 5 minutes on a laptop GPU or CPU). It reproduces a saved example result, shows the input format your own data must follow, and lists how the example configuration differs from the paper's. Its inputs and results are synthetic and are not comparable with the paper's.
+
+```bash
+python examples/synthetic/run_example.py
+```
+
 ## Installation
 
 Python 3.10 and an NVIDIA GPU are recommended. Install PyTorch 2.0.1 for your CUDA version ([previous PyTorch versions](https://pytorch.org/get-started/previous-versions/)), then:
@@ -34,6 +42,8 @@ The results in the paper were produced on an NVIDIA GeForce RTX 3060 Laptop GPU 
 ## Reproducing the results
 
 Run every script from the repository root. Settings are plain variables at the top of each script, and the values in this repository are the ones used in the paper. Outputs go to `data/cyclic/` (cross-validation folds), `model_para/` (trained models) and `results/` (tables and figures).
+
+`create_cyclic_dataset.py`, `train_cyclic.py`, `test_cyclic.py` and `visualize_cyclic_scores.py` also accept command-line options to read other data or to run only some folds or models (`--help` lists them). Without options they use the paper's settings.
 
 ### 1. Cross-validation folds
 
@@ -117,6 +127,7 @@ On an NVIDIA GeForce RTX 3060 Laptop GPU:
 | `tsne_plot_TransAE.py` | Figure 8 |
 | `visualize_ascan_sample.py` | Figure 3 |
 | `visualize_strength.py` | Figure 4 and Table 1 |
+| `examples/synthetic/` | Synthetic example: simulator, synthetic data, run script and expected output |
 
 ## Citation
 

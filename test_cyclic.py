@@ -17,7 +17,10 @@ Score pipeline (TransAE):
 Score pipeline (FFT baseline):
   - get_fft_max_amplitude → normalize → exp  (mirrors test_FFT.py)
   - same threshold derivation from calib PB
+
+Command-line options --variants, --rounds and --folds test only those (default: all).
 """
+import argparse
 import json
 import csv
 import os
@@ -51,6 +54,13 @@ model_variants = ['EngWAD', 'WAD', 'EngAD', 'AD', 'DeepSVDD', 'MemAE', 'PINN', '
 # model_variants = ['EngWAD']
 round_start = 1
 round_end   = 3
+
+parser = argparse.ArgumentParser(description='Test the trained models on the cyclic folds.')
+parser.add_argument('--variants', nargs='+', default=model_variants)
+parser.add_argument('--rounds', type=int, nargs='+', default=list(range(round_start, round_end + 1)))
+parser.add_argument('--folds', type=int, nargs='+', default=list(range(1, 11)))
+args = parser.parse_args()
+model_variants = args.variants
 
 # Sensitivity configs (used only when eval_mode != 'main')
 sens_r_values  = [3, 4, 5]   # must match r_values in train_cyclic_sens_r.py
@@ -135,9 +145,9 @@ engwad_not_best_folds = []
 eval_times     = defaultdict(list)   # variant → list of per-fold total seconds
 eval_breakdown = defaultdict(list)   # variant → list of {component: seconds} per fold
 
-_round_range = range(round_start, int(round_end+1)) if eval_mode == 'main' else [3]
+_round_range = args.rounds if eval_mode == 'main' else [3]
 for round_idx in _round_range:
-    for fold_idx in range(1, 11):
+    for fold_idx in args.folds:
         fold_dir = os.path.join('data', 'cyclic', f'round_{round_idx}', f'fold_{fold_idx}')
         with open(os.path.join(fold_dir, 'fold_meta.json')) as fj:
             meta = json.load(fj)

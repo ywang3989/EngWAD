@@ -7,8 +7,16 @@ Writes to:   model_para/cyclic/round_R/fold_F/{EngWAD,WAD,EngAD,AD}.pth
 Runs in model -> round -> fold order, starting from (resume_model, resume_round,
 resume_fold). Set plot_loss = True to skip training and only plot the saved
 loss histories in results/cyclic/loss_history/ (Figure A1 of the paper).
+
+Command-line options (all optional; the defaults are the paper's settings):
+  --variants, --rounds, --folds   train only these
+  --epochs N                      maximum number of epochs (default 1000)
+  --seed S                        seed the random generators for a repeatable run
+  --plot-loss                     same as plot_loss = True
 """
+import argparse
 import json
+import random
 import time
 import numpy as np
 import torch
@@ -68,6 +76,18 @@ lambda_cfg = {
     'EngAD':  dict(consis=1.0, recons=2.0, wasser=0.0),
     'AD':     dict(consis=0.0, recons=1.0, wasser=0.0),
 }
+
+parser = argparse.ArgumentParser(description='Train EngWAD and its ablations on the cyclic folds.')
+parser.add_argument('--variants', nargs='+', default=model_variants, choices=model_variants)
+parser.add_argument('--rounds', type=int, nargs='+', default=[1, 2, 3])
+parser.add_argument('--folds', type=int, nargs='+', default=list(range(1, 11)))
+parser.add_argument('--epochs', type=int, default=epochs, help=f'maximum epochs (default {epochs})')
+parser.add_argument('--seed', type=int, default=None,
+                    help='seed the random generators (default: unseeded, as for the paper runs)')
+parser.add_argument('--plot-loss', action='store_true', help='same as plot_loss = True')
+args = parser.parse_args()
+epochs    = args.epochs
+plot_loss = plot_loss or args.plot_loss
 
 
 def build_label_tensor(pixel_counts, device):
@@ -144,10 +164,10 @@ else:
     # ── Training mode: model → round → fold ──────────────────────────────────
     resume_model_idx = model_variants.index(resume_model)
 
-    for variant in model_variants:
+    for variant in args.variants:
         model_idx = model_variants.index(variant)
-        for round_idx in range(1, 4):
-            for fold_idx in range(1, 11):
+        for round_idx in args.rounds:
+            for fold_idx in args.folds:
                 if (model_idx, round_idx, fold_idx) < (resume_model_idx, resume_round, resume_fold):
                     print(f'[resume-skip] {variant} R{round_idx}F{fold_idx}')
                     continue
@@ -175,6 +195,13 @@ else:
 
                 y_train = build_label_tensor(meta['train_pixel_counts'], device)
                 y_aug   = build_label_tensor(meta['augment_pixel_counts'], device)
+
+                if args.seed is not None:
+                    random.seed(args.seed)
+                    np.random.seed(args.seed)
+                    torch.manual_seed(args.seed)
+                    torch.backends.cudnn.deterministic = True
+                    torch.backends.cudnn.benchmark = False
 
                 perm = torch.randperm(X_train_feat.size(0), device=device)
                 X_train_feat = X_train_feat[perm]

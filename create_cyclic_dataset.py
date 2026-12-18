@@ -15,10 +15,29 @@ Output per fold:  data/cyclic/round_R/fold_F/
     augment.csv   — A-scans from 2 KB OOD samples      (no label col)
     test.csv      — remaining 0710_A samples + all 0302 samples (no label col)
     fold_meta.json — all index/count metadata needed by train/test scripts
+
+With no arguments the script reads the paper's data files and crop tables below.
+Options let it read other data with the same structure (e.g. the synthetic example in
+examples/synthetic/): --campaign-a / --campaign-b give the two CSV files, --layout a JSON
+file with each specimen's grid size, and --rounds / --folds write only some folds.
 """
+import argparse
 import json
 import numpy as np
 import os
+
+parser = argparse.ArgumentParser(description='Create the cyclic cross-validation folds.')
+parser.add_argument('--campaign-a', default=os.path.join('data', 'ascan_all_0710_A.csv'),
+                    help='CSV with 20 specimens: k=0-9 defective (OOD source), k=10-19 pristine')
+parser.add_argument('--campaign-b', default=os.path.join('data', 'ascan_test_20260302.csv'),
+                    help='CSV with 12 defective specimens used only for testing')
+parser.add_argument('--layout', default=None,
+                    help='JSON with per-specimen grid sizes: {"campaign_a": {"nbeam": [20 ints], '
+                         '"nscan": [20 ints]}, "campaign_b": {"nbeam": [12], "nscan": [12]}}. '
+                         'Default: the crop tables of the paper data below.')
+parser.add_argument('--rounds', type=int, nargs='+', default=[1, 2, 3], help='rounds to write')
+parser.add_argument('--folds', type=int, nargs='+', default=list(range(1, 11)), help='folds to write')
+args = parser.parse_args()
 
 # ── Cropping tables ───────────────────────────────────────────────────────────
 nbeam_L_0710 = [48, 49, 49, 49, 46, 42, 48, 45, 46, 50, 49, 49, 52, 51, 53, 49, 43, 53, 46, 43]
@@ -41,11 +60,30 @@ counts_0302  = [(nbeam_U_0302[k] - nbeam_L_0302[k]) * (nscan_U_0302[k] - nscan_L
                 for k in range(12)]
 edges_0302   = np.cumsum([0] + counts_0302)
 
+# Grid size (nbeam, nscan) of every specimen, from the tables above or from --layout
+dims_0710 = [(nbeam_U_0710[k] - nbeam_L_0710[k], nscan_U_0710[k] - nscan_L_0710[k]) for k in range(20)]
+dims_0302 = [(nbeam_U_0302[k] - nbeam_L_0302[k], nscan_U_0302[k] - nscan_L_0302[k]) for k in range(12)]
+if args.layout:
+    with open(args.layout) as fj:
+        layout = json.load(fj)
+    dims_0710 = list(zip(layout['campaign_a']['nbeam'], layout['campaign_a']['nscan']))
+    dims_0302 = list(zip(layout['campaign_b']['nbeam'], layout['campaign_b']['nscan']))
+    if len(dims_0710) != 20 or len(dims_0302) != 12:
+        raise ValueError('--layout must list 20 campaign_a and 12 campaign_b specimens')
+    counts_0710 = [nb * ns for nb, ns in dims_0710]
+    counts_0302 = [nb * ns for nb, ns in dims_0302]
+    edges_0710  = np.cumsum([0] + counts_0710)
+    edges_0302  = np.cumsum([0] + counts_0302)
+
 # ── Load raw A-scan data ──────────────────────────────────────────────────────
 print('Loading raw data...')
-X_0710 = np.genfromtxt(os.path.join('data', 'ascan_all_0710_A.csv'), delimiter=',').astype('f4')
-X_0302 = np.genfromtxt(os.path.join('data', 'ascan_test_20260302.csv'), delimiter=',').astype('f4')
+X_0710 = np.genfromtxt(args.campaign_a, delimiter=',').astype('f4')
+X_0302 = np.genfromtxt(args.campaign_b, delimiter=',').astype('f4')
 print(f'  0710_A: {X_0710.shape[0]} pixels,  0302: {X_0302.shape[0]} pixels')
+for name, X, edges in (('campaign A', X_0710, edges_0710), ('campaign B', X_0302, edges_0302)):
+    if X.ndim != 2 or X.shape[1] < 274 or X.shape[0] != edges[-1]:
+        raise ValueError(f'{name}: expected {edges[-1]} rows x 274 columns (one A-scan per row), '
+                         f'got {X.shape}; check the file and the specimen grid sizes')
 
 # ── Helper: pixel count for 0710_A sample k ───────────────────────────────────
 def count_0710(k):
@@ -58,7 +96,7 @@ def count_0302(k):
 round_seeds = [14169, 34092, 47118]
 
 # ── Generate all splits ───────────────────────────────────────────────────────
-for round_idx in range(1, 4):
+for round_idx in args.rounds:
     seed = round_seeds[round_idx - 1]
     round_rng = np.random.default_rng(seed)
     pb_perm = round_rng.permutation(10).tolist()
@@ -70,6 +108,8 @@ for round_idx in range(1, 4):
     for fold_0idx in range(10):
         f = fold_0idx
         fold_label = fold_0idx + 1   # 1-indexed for folder/display
+        if fold_label not in args.folds:
+            continue
 
         # ── Cyclic PB assignment (over permuted order) ────────────────────────
         test_PB_k  = 10 + pb_perm[f]
@@ -111,11 +151,10 @@ for round_idx in range(1, 4):
             + [count_0302(k) for k in range(12)]
         )
         test_dims = (
-            [{'nbeam': nbeam_U_0710[k] - nbeam_L_0710[k],
-              'nscan': nscan_U_0710[k] - nscan_L_0710[k]} for k in test_0710_k_sorted]
-            + [{'nbeam': nbeam_U_0302[k] - nbeam_L_0302[k],
-                'nscan': nscan_U_0302[k] - nscan_L_0302[k]} for k in range(12)]
+            [{'nbeam': dims_0710[k][0], 'nscan': dims_0710[k][1]} for k in test_0710_k_sorted]
+            + [{'nbeam': dims_0302[k][0], 'nscan': dims_0302[k][1]} for k in range(12)]
         )
+        augment_dims = [{'nbeam': dims_0710[k][0], 'nscan': dims_0710[k][1]} for k in OOD_KB_k]
 
         # ── fold_meta.json ────────────────────────────────────────────────────
         meta = {
@@ -132,6 +171,7 @@ for round_idx in range(1, 4):
             'test_0302_k': list(range(12)),
             'train_pixel_counts': train_pixel_counts,
             'augment_pixel_counts': aug_pixel_counts,
+            'augment_dims': augment_dims,
             'test_sample_order': test_sample_order,
             'test_pixel_counts': test_pixel_counts,
             'test_dims': test_dims,
@@ -146,4 +186,4 @@ for round_idx in range(1, 4):
               f'aug_rows={aug_rows.shape[0]}  '
               f'test_rows={test_rows.shape[0]}')
 
-print('\nDone. All cyclic datasets created.')
+print('\nDone. Cyclic datasets created.')

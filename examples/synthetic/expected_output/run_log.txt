@@ -1,0 +1,107 @@
+SYNTHETIC EngWAD example - all inputs and results are synthetic
+python 3.10.6 | torch 2.0.1+cu118 (CUDA 11.8) | device: NVIDIA GeForce RTX 3060 Laptop GPU | Windows-10-10.0.26300-SP0
+started 2026-12-10 19:51:59, epochs=60, skip_training=False
+
+=== check the synthetic data against a fresh regeneration ===
+$ python generate_synthetic_data.py --check
+  identical  synthetic_campaign_A.csv
+  identical  synthetic_campaign_A_truth.csv
+  identical  synthetic_campaign_B.csv
+  identical  synthetic_campaign_B_truth.csv
+  identical  layout.json
+All files identical to a fresh regeneration.
+--- check the synthetic data against a fresh regeneration: 2.3 s, exit code 0
+
+=== build cross-validation fold R1F1 ===
+$ python ..\..\create_cyclic_dataset.py --campaign-a data/synthetic_campaign_A.csv --campaign-b data/synthetic_campaign_B.csv --layout data/layout.json --rounds 1 --folds 1
+Loading raw data...
+  0710_A: 4553 pixels,  0302: 2847 pixels
+
+Round 1  seed=14169
+  PB permutation: [2, 5, 7, 9, 3, 4, 0, 6, 1, 8]
+  KB permutation: [6, 1, 8, 2, 5, 0, 7, 9, 4, 3]
+  Fold  1: train_PB=[10, 11, 13, 14, 16, 18, 19]  calib_PB=[15, 17]  test_PB=12  OOD_KB=[1, 6]  train_rows=1571  aug_rows=529  test_rows=5300
+
+Done. Cyclic datasets created.
+--- build cross-validation fold R1F1: 2.3 s, exit code 0
+
+=== train EngWAD ===
+$ python ..\..\train_cyclic.py --variants EngWAD --rounds 1 --folds 1 --epochs 60 --seed 0
+Using cuda device
+R1F1 EngWAD ep0001 lr=1.00e-04 loss=-3.8012 recons=1.0407 consis=0.2088 wasser=0.6091
+R1F1 EngWAD ep0020 lr=9.19e-04 loss=-6.5939 recons=0.3846 consis=0.0285 wasser=0.7392
+R1F1 EngWAD ep0040 lr=3.58e-04 loss=-7.1403 recons=0.1772 consis=0.0225 wasser=0.7517
+R1F1 EngWAD ep0060 lr=1.00e-06 loss=-7.2270 recons=0.1517 consis=0.0225 wasser=0.7553
+  Saved model_para\cyclic\round_1\fold_1\EngWAD.pth  (202.9s, 60 epochs)
+
+All training complete.
+--- train EngWAD: 210.1 s, exit code 0
+
+=== plot the loss history ===
+$ python ..\..\train_cyclic.py --plot-loss
+Using cuda device
+  Plotted R1F1
+Saved EngWAD loss summary (1 runs) → results\cyclic\loss_history\EngWAD_loss_summary.png
+--- plot the loss history: 7.2 s, exit code 0
+
+=== test EngWAD and the FFT baseline ===
+$ python ..\..\test_cyclic.py --variants EngWAD FFT --rounds 1 --folds 1
+Using cuda device
+  R1F1 EngWAD: scoring...
+    ↳ EngWAD total=0.893s  [load=0.087s  bank=0.286s  iforest=0.301s  score=0.218s  norm=0.001s]
+  R1F1 FFT: scoring...
+    ↳ FFT total=0.074s  [score=0.074s  norm=0.000s]
+  R1F1 EngWAD   | 0710 acc=1.000 prec=1.000 rec=1.000 f1=1.000 far=0.000 auroc=1.000 auprc=1.000 | 0302 acc=1.000 prec=1.000 rec=1.000 f1=1.000 far=nan auroc=nan auprc=1.000 | all  acc=1.000 prec=1.000 rec=1.000 f1=1.000 far=0.000 auroc=1.000 auprc=1.000
+  R1F1 FFT      | 0710 acc=1.000 prec=1.000 rec=1.000 f1=1.000 far=0.000 auroc=1.000 auprc=1.000 | 0302 acc=0.417 prec=1.000 rec=0.417 f1=0.588 far=nan auroc=nan auprc=1.000 | all  acc=0.667 prec=1.000 rec=0.650 f1=0.788 far=0.000 auroc=1.000 auprc=1.000
+
+======================================================================
+Summary (mean ± std across all 30 folds per variant)
+======================================================================
+  EngWAD
+    [0710] acc=1.0000±0.0000  prec=1.0000±0.0000  rec=1.0000±0.0000  f1=1.0000±0.0000  far=0.0000±0.0000  auroc=1.0000±0.0000  auprc=1.0000±0.0000
+    [0302] acc=1.0000±0.0000  prec=1.0000±0.0000  rec=1.0000±0.0000  f1=1.0000±0.0000  far=nan±nan  auroc=nan±nan  auprc=1.0000±0.0000
+    [All] acc=1.0000±0.0000  prec=1.0000±0.0000  rec=1.0000±0.0000  f1=1.0000±0.0000  far=0.0000±0.0000  auroc=1.0000±0.0000  auprc=1.0000±0.0000
+
+  FFT
+    [0710] acc=1.0000±0.0000  prec=1.0000±0.0000  rec=1.0000±0.0000  f1=1.0000±0.0000  far=0.0000±0.0000  auroc=1.0000±0.0000  auprc=1.0000±0.0000
+    [0302] acc=0.4167±0.0000  prec=1.0000±0.0000  rec=0.4167±0.0000  f1=0.5882±0.0000  far=nan±nan  auroc=nan±nan  auprc=1.0000±0.0000
+    [All] acc=0.6667±0.0000  prec=1.0000±0.0000  rec=0.6500±0.0000  f1=0.7879±0.0000  far=0.0000±0.0000  auroc=1.0000±0.0000  auprc=1.0000±0.0000
+
+======================================================================
+EngWAD achieved best acc in all folds (both 0710 and 0302).
+======================================================================
+
+======================================================================
+Evaluation time per model (mean ± std over folds, seconds)
+======================================================================
+  EngWAD        total: 0.893 ± 0.000 s  (n=1)
+    load      : 0.087 ± 0.000 s
+    bank      : 0.286 ± 0.000 s
+    iforest   : 0.301 ± 0.000 s
+    score     : 0.218 ± 0.000 s
+    norm      : 0.001 ± 0.000 s
+  FFT           total: 0.074 ± 0.000 s  (n=1)
+    score     : 0.074 ± 0.000 s
+    norm      : 0.000 ± 0.000 s
+======================================================================
+--- test EngWAD and the FFT baseline: 8.2 s, exit code 0
+
+=== draw the anomaly-score maps ===
+$ python ..\..\visualize_cyclic_scores.py --mode all --folds 1:1 --models EngWAD FFT --dpi 200 --title-prefix "SYNTHETIC DATA - "
+Using cuda device
+
+=== R1F1 ===
+  Saved → results\cyclic\vis\scores_R1F1.png
+
+All figures saved.
+--- draw the anomaly-score maps: 10.0 s, exit code 0
+
+Total run time: 240.2 s
+
+Outputs (SHA-256):
+  b59459815d5dc5152505cb8f5d616abdc76f74797d43dd8a8c136c16065a0965  model_para\cyclic\round_1\fold_1\EngWAD.pth
+  6a9bc66dbc609f1b01f815a7d895892334ce68d1ad676033c08ece5f676c3a0a  results\cyclic\loss_history\EngWAD_r1_f1.npy
+  f6d75b4073860f2d6c3a5ae297e7408da27631658742ac0b06ffb16033bdcc0b  results\cyclic\loss_history\EngWAD_r1_f1_loss.png
+  466f55eb1e9c82bde29514e3b9368c97f4f3c9c2807ea6eb382776f8bd614f77  results\cyclic\master_results.csv
+  2f6a44b6346cf73ac199f831882810821b3167929ad3c48708d9713592908e63  results\cyclic\vis\scores_R1F1.png
+master_results.csv: identical numbers to expected_output/master_results.csv
